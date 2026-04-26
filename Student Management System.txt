@@ -1,0 +1,402 @@
+
+#include<iostream>
+#include<string>
+#include<iomanip>
+using namespace std;
+
+class Student {
+private:
+    string name;
+    int id;
+    char grade;
+    bool pass;
+
+    static const int noofSubjects = 5;
+    float* marks;
+    float gpa;
+
+public:
+    Student(string n = "Unknown", int i = 1) {
+        name = n;
+        id = i;
+        gpa = 0;
+
+        marks = new float[noofSubjects];
+
+        for (int i = 0; i < noofSubjects; i++) {
+            marks[i] = 0;
+        }
+
+        grade = 'N';
+        pass = true;
+    }
+
+    Student(const Student& other) {
+        marks = new float[noofSubjects];
+
+        for (int i = 0; i < noofSubjects; i++) {
+            marks[i] = other.marks[i];
+        }
+
+        id = other.id;
+        name = other.name;
+        gpa = other.gpa;
+        grade = other.grade;
+        pass = other.pass;
+    }
+
+    Student& operator=(const Student& rhs) {
+        if (this != &rhs) {
+            delete[] marks;
+            marks = nullptr;
+            marks = new float[noofSubjects];
+
+            for (int i = 0; i < noofSubjects; i++) {
+                marks[i] = rhs.marks[i];
+            }
+
+            name = rhs.name;
+            pass = rhs.pass;
+            gpa = rhs.gpa;
+            grade = rhs.grade;
+            id = rhs.id;
+        }
+        return *this;
+    }
+
+    static int getNoofsubjects() {
+        return noofSubjects;
+    }
+
+    string getName() { 
+        return name;
+    }
+    void setName(string n) { 
+        name = n; 
+    }
+
+    int getid() { 
+        return id;
+    }
+    bool getpass() {
+        return pass; 
+    }
+
+    char getgrade() { return grade; }
+    void setgrade(char g) {
+        grade = g;
+    }
+
+    float getmarks(int i)
+    { 
+        return marks[i];
+    }
+
+    void setmarks(int i, float value) {
+        if (i >= 0 && i < noofSubjects)
+            marks[i] = value;
+    }
+
+    float getgpa() { return gpa; }
+    void setgpa(float g) { gpa = g; }
+    float calculateAverage();
+    char Grade();
+    void display();
+    void inputmarks();
+    void UpdateStudent();
+    void ResultCalculation();
+
+    ~Student() {
+        delete[] marks;
+    }
+};
+
+class studentManager {
+private:
+    Student* students;
+    static int totalstudents;
+    int capacity;
+
+public:
+    studentManager() {
+        cout << "Enter capacity of class: ";
+        cin >> capacity;
+        students = new Student[capacity];
+    }
+
+    void addStudent();
+    void updateStudent();
+    void SearchStudent();
+    void SortStudents();
+    void TopperStudent();
+    void AverageOFSubjects();
+    void PassFailRatio();
+    void displayAllStudents();
+    void viewreports();
+
+    ~studentManager() {
+        delete[] students;
+        students = nullptr;
+    }
+};
+
+int studentManager::totalstudents = 0;
+
+// ---------------- STUDENT FUNCTIONS ----------------
+
+void Student::inputmarks() {
+    for (int i = 0; i < noofSubjects; i++) {
+        cout << "Enter marks of subject " << i + 1 << ": ";
+        cin >> marks[i];
+    }
+}
+
+float Student::calculateAverage() {
+    float sum = 0;
+
+    for (int i = 0; i < noofSubjects; i++) {
+        sum += marks[i];
+    }
+
+    float avg = sum / noofSubjects;
+
+    return avg;
+}
+
+char Student::Grade() {
+    float avg = calculateAverage();
+
+    if (avg >= 85) return 'A';
+    else if (avg >= 70) return 'B';
+    else if (avg >= 60) return 'C';
+    else if (avg >= 50) return 'D';
+    else return 'F';
+}
+
+void Student::ResultCalculation() {
+    float avg = calculateAverage();
+
+    gpa = (avg / 100.0) * 4.0;
+
+    grade = Grade();
+    pass = (grade != 'F');
+}
+
+void Student::display() {
+    cout << "========== Student Info ==========\n";
+    cout << "Name: " << name << "\n";
+    cout << "ID: " << id << "\n";
+    cout << "Grade: " << grade << "\n";
+    cout << "GPA: " << gpa << "\n";
+    cout << "Status: " << (pass ? "Pass" : "Fail") << "\n";
+    cout << "Marks: ";
+
+    for (int i = 0; i < noofSubjects; i++) {
+        cout << marks[i] << " ";
+    }
+    cout << endl;
+}
+
+void Student::UpdateStudent() {
+    cout << "Enter new marks:\n";
+
+    for (int i = 0; i < noofSubjects; i++) {
+        cin >> marks[i];
+    }
+
+    ResultCalculation();
+
+    cout << "Student updated successfully!\n";
+}
+
+// ---------------- MANAGER FUNCTIONS ----------------
+
+void studentManager::addStudent() {
+    if (totalstudents >= capacity) {
+        cout << "Class is full!\n";
+        return;
+    }
+
+    string name;
+    int id;
+
+    cout << "Enter name: ";
+    cin.ignore();
+    getline(cin, name);
+
+    cout << "Enter ID: ";
+    cin >> id;
+
+    Student s(name, id);
+
+    s.inputmarks();
+    s.ResultCalculation();
+
+    students[totalstudents] = s;
+    totalstudents++;
+
+    cout << "Student added successfully!\n";
+}
+
+void studentManager::displayAllStudents() {
+    if (totalstudents == 0) {
+        cout << "No students found!\n";
+        return;
+    }
+
+    cout << "\n===== STUDENT RECORDS =====\n";
+
+    for (int i = 0; i < totalstudents; i++) {
+        students[i].display();
+    }
+}
+
+void studentManager::SearchStudent() {
+    if (totalstudents == 0) {
+        cout << "No students available!\n";
+        return;
+    }
+
+    int id;
+    cout << "Enter ID to search: ";
+    cin >> id;
+
+    for (int i = 0; i < totalstudents; i++) {
+        if (students[i].getid() == id) {
+            cout << "Student found!\n";
+            students[i].display();
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+void studentManager::updateStudent() {
+    if (totalstudents == 0) {
+        cout << "No students available!\n";
+        return;
+    }
+
+    int id;
+    cout << "Enter ID to update: ";
+    cin >> id;
+
+    for (int i = 0; i < totalstudents; i++) {
+        if (students[i].getid() == id) {
+            students[i].UpdateStudent();
+            return;
+        }
+    }
+
+    cout << "Student not found!\n";
+}
+
+void studentManager::SortStudents() {
+    for (int i = 0; i < totalstudents - 1; i++) {
+        for (int j = i + 1; j < totalstudents; j++) {
+            if (students[i].getgpa() < students[j].getgpa()) {
+                swap(students[i], students[j]);
+            }
+        }
+    }
+
+    cout << "Sorted by GPA!\n";
+}
+
+void studentManager::TopperStudent() {
+    if (totalstudents == 0) {
+        cout << "No students!\n";
+        return;
+    }
+
+    int topIndex = 0;
+
+    for (int i = 1; i < totalstudents; i++) {
+        if (students[i].getgpa() > students[topIndex].getgpa()) {
+            topIndex = i;
+        }
+    }
+
+    cout << "Topper: " << students[topIndex].getName()
+        << " GPA: " << students[topIndex].getgpa() << endl;
+}
+
+void studentManager::PassFailRatio() {
+    if (totalstudents == 0) {
+        cout << "No students!\n";
+        return;
+    }
+
+    int pass = 0, fail = 0;
+
+    for (int i = 0; i < totalstudents; i++) {
+        if (students[i].getpass()) pass++;
+        else fail++;
+    }
+
+    cout << "Pass: " << pass << endl;
+    cout << "Fail: " << fail << endl;
+}
+
+void studentManager::AverageOFSubjects() {
+    if (totalstudents == 0) {
+        cout << "No students!\n";
+        return;
+    }
+
+    cout << "Subject Averages:\n";
+
+    int sub = Student::getNoofsubjects();
+
+    for (int j = 0; j < sub; j++) {
+        float sum = 0;
+
+        for (int i = 0; i < totalstudents; i++) {
+            sum += students[i].getmarks(j);
+        }
+
+        cout << "Sub " << j + 1 << ": " << sum / totalstudents << endl;
+    }
+}
+
+void studentManager::viewreports() {
+    cout << "===== REPORT =====\n";
+
+    PassFailRatio();
+    AverageOFSubjects();
+    TopperStudent();
+}
+
+// ---------------- MAIN ----------------
+
+int main() {
+    studentManager Manager;
+    int choice;
+
+    do {
+        cout << "\n1. Add Student\n";
+        cout << "2. Display All\n";
+        cout << "3. Search\n";
+        cout << "4. Update\n";
+        cout << "5. Sort\n";
+        cout << "6. Reports\n";
+        cout << "7. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: Manager.addStudent(); break;
+        case 2: Manager.displayAllStudents(); break;
+        case 3: Manager.SearchStudent(); break;
+        case 4: Manager.updateStudent(); break;
+        case 5: Manager.SortStudents(); break;
+        case 6: Manager.viewreports(); break;
+        case 7: cout << "Exiting...\n"; break;
+        default: cout << "Invalid choice\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
